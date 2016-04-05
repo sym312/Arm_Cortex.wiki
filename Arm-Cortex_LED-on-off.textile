@@ -1,0 +1,52 @@
+# 소스
+```
+#include "stdio.h"
+#include "stm32f10x_gpio.h"
+#include "stm32f10x_rcc.h"
+
+void Delay_ms(uint32_t nCount)
+{
+ nCount = (nCount*5000 + nCount/10);
+ for(; nCount!=0 ; nCount--);
+}
+
+int main(void)
+{
+	GPIO_InitTypeDef GPIO_InitStructure; 
+
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOD|RCC_APB2Periph_AFIO, ENABLE);  //BPORT, AFIO clock enable
+ 
+	GPIO_InitStructure.GPIO_Pin = GPIO_Pin_5|GPIO_Pin_7;	//GPIO Pin_5,GPIO Pin_7 포트에 대한 설정
+	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;	//GPIO_Mode_Out_PP (Output Push-Pull)
+	GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;	//50MHz 속도
+	GPIO_Init(GPIOB, &GPIO_InitStructure);			//설정한 조건에 맞춰 B 포트 초기화
+  while(1)
+  {
+  GPIOB->ODR= GPIO_Pin_2;       //BPORT Pin_5 ON
+  Delay_ms(1000);           	   //delay
+  
+  GPIOB->ODR= GPIO_Pin_7;      //BPORT Pin_7 ON
+  Delay_ms(1000);            	  //delay
+  }
+}
+```
+# GPIO_Mode 의 종류
+## 입력
+GPIO_Mode_AIN : Analog Input
+GPIO_Mode_IN_FLOATING : Input Floating
+GPIO_Mode_IPD : Input Pull Down
+GPIO_Mode_IPU : Input Pull Up
+## 출력
+GPIO_Mode_Out_OD : Output Open Drain
+GPIO_Mode_Out_PP : Output Push Pull
+GPIO_Mode_AF_OD  : Alternate Function Output Open Drain
+GPIO_Mode_AF_PP  : Alternate Function Push Pull
+
+__________________________________________________________________
+# OD(open drain)은 MOSFET을 사용했을 경우에 사용된다. BJT를 쓰면 open collector.
+오픈 드레인의 가장 큰 특징은 스스로 high 신호를 보낼 수 없다.
+high 신호를 얻기 위해서는 pull-up 저항을 달아야 한다.
+->저항이 크면 소비전력이 적어지지만 속도가 느리고 저항이 작으면 속도는 빨라지지만 소비전력이 많아짐.
+->하지만 저항에 걸어주는 전압에 따라 출력전압이 다르게 나와서  3.3V마이컴에 센서를 달고 싶다면
+그냥 3.3V 에 pull up을 걸어 주면 되고, 5V 입력이라면 5V에 pull up을 걸어주면 된다.
+Push-Pull은 high,low 모두 내부 소자에 의해 스스로 스위칭 해서 속도가 매우 빠르고 전력소모가 적다.
